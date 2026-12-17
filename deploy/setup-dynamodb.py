@@ -134,16 +134,24 @@ def create_tables():
         },
     ]
 
+    created_tables = []
     for spec in table_specs:
         name = spec["TableName"]
         try:
             client.create_table(BillingMode="PAY_PER_REQUEST", **spec)
-            print(f"[CREATED] {name}")
+            print(f"[CREATING] {name}")
+            created_tables.append(name)
         except ClientError as exc:
             if exc.response["Error"]["Code"] == "ResourceInUseException":
                 print(f"[EXISTS]  {name}")
             else:
                 raise
+
+    if created_tables:
+        waiter = client.get_waiter("table_exists")
+        for name in created_tables:
+            waiter.wait(TableName=name)
+            print(f"[ACTIVE]  {name}")
 
 
 if __name__ == "__main__":

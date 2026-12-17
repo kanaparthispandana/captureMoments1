@@ -34,7 +34,7 @@ class S3MediaService:
     ):
         self.backend = backend
         self.bucket_name = bucket_name
-        self.upload_prefix = upload_prefix.rstrip("/") + "/"
+        self.upload_prefix = upload_prefix.strip("/")
         self.aws_region = aws_region
         self.local_upload_dir = Path(local_upload_dir)
         self.max_upload_bytes = max_upload_mb * 1024 * 1024
@@ -83,7 +83,8 @@ class S3MediaService:
 
         safe_folder = secure_filename(folder) or "general"
         object_name = f"{uuid.uuid4().hex}.{ext}"
-        key = f"{self.upload_prefix}{safe_folder}/{object_name}"
+        parts = [p for p in (self.upload_prefix, safe_folder, object_name) if p]
+        key = "/".join(parts)
         content_type = CONTENT_TYPES.get(ext, "application/octet-stream")
 
         if self.backend == "s3" and self._s3 and self.bucket_name:

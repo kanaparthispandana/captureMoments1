@@ -316,19 +316,23 @@ class DatabaseService:
 
     def list_services_by_photographer(self, photographer_id: str) -> List[Dict[str, Any]]:
         if self.backend == "dynamodb":
-            res = self._table("services").query(
-                KeyConditionExpression=Key("PK").eq(f"PHOTOGRAPHER#{photographer_id}")
-                & Key("SK").begins_with("SERVICE#")
-            )
-            return [_from_dynamo(i) for i in res.get("Items", [])]
-        with self._lock:
             items = [
-                dict(s)
-                for s in self._store["services"].values()
-                if s.get("photographer_id") == photographer_id
+                _from_dynamo(i)
+                for i in self._query_all(
+                    "services",
+                    KeyConditionExpression=Key("PK").eq(f"PHOTOGRAPHER#{photographer_id}")
+                    & Key("SK").begins_with("SERVICE#"),
+                )
             ]
-            items.sort(key=lambda x: float(x.get("price", 0)))
-            return items
+        else:
+            with self._lock:
+                items = [
+                    dict(s)
+                    for s in self._store["services"].values()
+                    if s.get("photographer_id") == photographer_id
+                ]
+        items.sort(key=lambda x: float(x.get("price", 0)))
+        return items
 
     def get_service(self, photographer_id: str, service_id: str) -> Optional[Dict[str, Any]]:
         if self.backend == "dynamodb":
@@ -410,11 +414,14 @@ class DatabaseService:
 
     def list_availability(self, photographer_id: str) -> List[Dict[str, Any]]:
         if self.backend == "dynamodb":
-            res = self._table("availability").query(
-                KeyConditionExpression=Key("PK").eq(f"PHOTOGRAPHER#{photographer_id}")
-                & Key("SK").begins_with("DATE#")
-            )
-            items = [_from_dynamo(i) for i in res.get("Items", [])]
+            items = [
+                _from_dynamo(i)
+                for i in self._query_all(
+                    "availability",
+                    KeyConditionExpression=Key("PK").eq(f"PHOTOGRAPHER#{photographer_id}")
+                    & Key("SK").begins_with("DATE#"),
+                )
+            ]
         else:
             with self._lock:
                 items = [
@@ -474,11 +481,14 @@ class DatabaseService:
 
     def list_bookings_by_customer(self, customer_id: str) -> List[Dict[str, Any]]:
         if self.backend == "dynamodb":
-            res = self._table("bookings").query(
-                IndexName="CustomerIndex",
-                KeyConditionExpression=Key("customer_id").eq(customer_id),
-            )
-            items = [_from_dynamo(i) for i in res.get("Items", [])]
+            items = [
+                _from_dynamo(i)
+                for i in self._query_all(
+                    "bookings",
+                    IndexName="CustomerIndex",
+                    KeyConditionExpression=Key("customer_id").eq(customer_id),
+                )
+            ]
         else:
             with self._lock:
                 items = [
@@ -491,11 +501,14 @@ class DatabaseService:
 
     def list_bookings_by_photographer(self, photographer_id: str) -> List[Dict[str, Any]]:
         if self.backend == "dynamodb":
-            res = self._table("bookings").query(
-                IndexName="PhotographerIndex",
-                KeyConditionExpression=Key("photographer_id").eq(photographer_id),
-            )
-            items = [_from_dynamo(i) for i in res.get("Items", [])]
+            items = [
+                _from_dynamo(i)
+                for i in self._query_all(
+                    "bookings",
+                    IndexName="PhotographerIndex",
+                    KeyConditionExpression=Key("photographer_id").eq(photographer_id),
+                )
+            ]
         else:
             with self._lock:
                 items = [
@@ -554,11 +567,14 @@ class DatabaseService:
 
     def list_reviews_by_photographer(self, photographer_id: str) -> List[Dict[str, Any]]:
         if self.backend == "dynamodb":
-            res = self._table("reviews").query(
-                KeyConditionExpression=Key("PK").eq(f"PHOTOGRAPHER#{photographer_id}")
-                & Key("SK").begins_with("REVIEW#")
-            )
-            items = [_from_dynamo(i) for i in res.get("Items", [])]
+            items = [
+                _from_dynamo(i)
+                for i in self._query_all(
+                    "reviews",
+                    KeyConditionExpression=Key("PK").eq(f"PHOTOGRAPHER#{photographer_id}")
+                    & Key("SK").begins_with("REVIEW#"),
+                )
+            ]
         else:
             with self._lock:
                 items = [
@@ -643,12 +659,15 @@ class DatabaseService:
 
     def list_notifications_by_user(self, user_id: str) -> List[Dict[str, Any]]:
         if self.backend == "dynamodb":
-            res = self._table("notifications").query(
-                KeyConditionExpression=Key("PK").eq(f"USER#{user_id}")
-                & Key("SK").begins_with("NOTIF#"),
-                ScanIndexForward=False,
-            )
-            return [_from_dynamo(i) for i in res.get("Items", [])]
+            return [
+                _from_dynamo(i)
+                for i in self._query_all(
+                    "notifications",
+                    KeyConditionExpression=Key("PK").eq(f"USER#{user_id}")
+                    & Key("SK").begins_with("NOTIF#"),
+                    ScanIndexForward=False,
+                )
+            ]
         with self._lock:
             items = [
                 dict(n)
@@ -726,6 +745,16 @@ class DatabaseService:
                 self._store["contacts"][msg_id] = record
                 self._save_local()
         return record
+
+    def _query_all(self, table_key: str, **query_kwargs) -> List[Dict[str, Any]]:
+        tbl = self._table(table_key)
+        items: List[Dict[str, Any]] = []
+        resp = tbl.query(**query_kwargs)
+        items.extend(resp.get("Items", []))
+        while "LastEvaluatedKey" in resp:
+            resp = tbl.query(ExclusiveStartKey=resp["LastEvaluatedKey"], **query_kwargs)
+            items.extend(resp.get("Items", []))
+        return items
 
     def _scan_all(self, table_key: str) -> List[Dict[str, Any]]:
         tbl = self._table(table_key)

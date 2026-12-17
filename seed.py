@@ -452,13 +452,22 @@ def seed_demo_data(app, force: bool = False) -> bool:
                 "comment": "Great value and super friendly attitude during our coastal family shoot.",
             },
         ]
-        for rev in demo_reviews:
+        for idx, rev in enumerate(demo_reviews, start=1):
             sentiment = ai.analyze_review_sentiment(rev["comment"], rev["rating"])
-            db.create_review({**rev, "sentiment": sentiment, "is_demo": True})
+            db.create_review(
+                {
+                    **rev,
+                    "review_id": f"rev_demo_{idx}",
+                    "sentiment": sentiment,
+                    "is_demo": True,
+                }
+            )
 
         # Demo Notifications
         db.create_notification(
             {
+                "notification_id": "ntf_demo_1",
+                "created_at": "2026-12-01T09:00:00+00:00",
                 "user_id": "usr_cust_ananya",
                 "title": "Booking Confirmed",
                 "message": "Your Birthday photography session with Nisha Menon is Confirmed.",
@@ -468,6 +477,8 @@ def seed_demo_data(app, force: bool = False) -> bool:
         )
         db.create_notification(
             {
+                "notification_id": "ntf_demo_2",
+                "created_at": "2026-12-01T09:05:00+00:00",
                 "user_id": "usr_ph_sana",
                 "title": "New Booking Request",
                 "message": "Meera Nair requested Birthday photography in Adyar, Chennai.",

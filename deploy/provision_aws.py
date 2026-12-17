@@ -342,6 +342,7 @@ git clone {GITHUB_REPO_URL} /opt/capturemoments
 cat <<'ENVEOF' > /opt/capturemoments/.env
 {env_block}ENVEOF
 chown -R ubuntu:www-data /opt/capturemoments
+chmod 640 /opt/capturemoments/.env
 chmod +x /opt/capturemoments/deploy/ec2-user-data.sh
 bash /opt/capturemoments/deploy/ec2-user-data.sh
 """

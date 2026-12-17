@@ -52,7 +52,9 @@ class NotificationService:
             }
         )
 
-        if self._sns and self.sns_topic_arn:
+        settings = self.db.get_system_settings()
+        sns_enabled = settings.get("sns_notifications_enabled", True)
+        if self._sns and self.sns_topic_arn and sns_enabled:
             try:
                 payload = {
                     "default": message,
