@@ -1,0 +1,27 @@
+# Python & Virtual Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment Variables & Secrets (never commit .env!)
+.env
+.env.*
+!.env.example
+
+# Local Database & Runtime Uploads
+data/
+static/uploads/*
+!static/uploads/.gitkeep
+
+# IDE & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="600" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#3B2318"/><stop offset="1" stop-color="#C87D32"/></linearGradient></defs>
+  <rect width="600" height="400" rx="18" fill="url(#g)"/>
+  <circle cx="460" cy="95" r="70" fill="#FFF3E0" fill-opacity="0.16"/>
+  <path d="M0 320 Q180 250 340 310 T600 280 L600 400 L0 400 Z" fill="#1A120E" fill-opacity="0.55"/>
+  <circle cx="265" cy="185" r="32" stroke="#F8E2C8" stroke-width="5"/>
+  <circle cx="335" cy="185" r="32" stroke="#F8E2C8" stroke-width="5"/>
+  <text x="300" y="346" text-anchor="middle" fill="#FAF3EA" font-family="Georgia, serif" font-size="22" letter-spacing="3">WEDDING STORIES</text>
+</svg>

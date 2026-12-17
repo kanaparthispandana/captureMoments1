@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}Photographer Studio Portal — CaptureMoments{% endblock %}
+
+{% block content %}
+<div class="cm-portal-wrap" id="photographerPortalRoot"
+     data-initial-tab="{{ initial_tab | default('overview') }}"
+     data-booking-id="{{ booking_id | default('') }}">
+  <aside class="cm-sidebar">
+    <div class="cm-sidebar-header">
+      <div class="small text-light text-opacity-50 text-uppercase">Studio Portal</div>
+      <div class="fw-bold fs-5 text-white" id="phSidebarName">Photographer</div>
+    </div>
+    <button class="cm-sidebar-btn" data-tab="overview">Studio Overview</button>
+    <button class="cm-sidebar-btn" data-tab="requests">Booking Requests</button>
+    <button class="cm-sidebar-btn" data-tab="availability">Availability Calendar</button>
+    <button class="cm-sidebar-btn" data-tab="services">Services Management</button>
+    <button class="cm-sidebar-btn" data-tab="portfolio">Portfolio Management</button>
+    <button class="cm-sidebar-btn" data-tab="earnings">Earnings &amp; Statistics</button>
+    <button class="cm-sidebar-btn" data-tab="notifications">
+      <span>Notifications</span>
+      <span class="badge bg-warning text-dark rounded-pill d-none" id="phNotifBadge">0</span>
+    </button>
+    <button class="cm-sidebar-btn" data-tab="profile">Photographer Profile</button>
+  </aside>
+
+  <section class="cm-portal-main">
+    <div id="phAuthGuard" class="d-none">
+      <div class="cm-card p-5 text-center mx-auto" style="max-width:520px;">
+        <h3 class="fw-bold mb-2">Photographer Sign In Required</h3>
+        <p class="text-secondary mb-4">Log in with a photographer account to manage your portfolio, availability, and client bookings.</p>
+        <a href="/login?next={{ request.full_path | urlencode }}" class="btn-cm btn-cm-primary">Go to Login</a>
+      </div>
+    </div>
+
+    <div id="phPortalContent" class="d-none">
+      <div id="phVerificationBanner" class="alert alert-warning d-none mb-4"></div>
+
+      <!-- OVERVIEW -->
+      <div class="ph-tab d-none" id="tab-overview">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+          <div>
+            <h1 class="h2 fw-bold mb-1">Photographer Dashboard</h1>
+            <p class="text-secondary mb-0">Manage incoming requests, keep your calendar up to date, and track studio growth.</p>
+          </div>
+          <a id="phPublicProfileLink" href="/photographers" class="btn-cm btn-cm-outline btn-cm-sm">View Public Profile</a>
+        </div>
+        <div class="cm-stats-grid mb-4" id="phKpis"></div>
+        <div class="cm-card p-4">
+          <h4 class="fw-bold mb-3">Latest Booking Requests</h4>
+          <div id="phOverviewRequests"></div>
+        </div>
+      </div>
+
+      <!-- BOOKING REQUESTS -->
+      <div class="ph-tab d-none" id="tab-requests">
+        <h1 class="h2 fw-bold mb-1">Booking Requests &amp; Schedule</h1>
+        <p class="text-secondary mb-4">Accept, reject, confirm, or mark completed shoots.</p>
+        <div id="phRequestsTable"></div>
+      </div>
+
+      <!-- AVAILABILITY CALENDAR -->
+      <div class="ph-tab d-none" id="tab-availability">
+        <h1 class="h2 fw-bold mb-1">Availability Calendar</h1>
+        <p class="text-secondary mb-4">Add open dates or block dates so customers can book without conflicts.</p>
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="cm-card p-4">
+              <h5 class="fw-bold mb-3">Update Date Status</h5>
+              <form id="phAvailForm" class="d-grid gap-3">
+                <div>
+                  <label class="cm-label" for="phAvailDate">Date *</label>
+                  <input class="cm-input" id="phAvailDate" type="date" required>
+                </div>
+                <div>
+                  <label class="cm-label" for="phAvailStatus">Status *</label>
+                  <select class="cm-select" id="phAvailStatus">
+                    <option value="available">Available (Open for Booking)</option>
+                    <option value="blocked">Blocked (Unavailable)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="cm-label" for="phAvailNote">Note (optional)</label>
+                  <input class="cm-input" id="phAvailNote" placeholder="e.g. Morning slots open / Out of station">
+                </div>
+                <button type="submit" class="btn-cm btn-cm-primary">Save Calendar Entry</button>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="cm-card p-4">
+              <h5 class="fw-bold mb-3">Calendar Entries</h5>
+              <div id="phAvailList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SERVICES MANAGEMENT -->
+      <div class="ph-tab d-none" id="tab-services">
+        <h1 class="h2 fw-bold mb-1">Services &amp; Packages Management</h1>
+        <p class="text-secondary mb-4">Create transparent photography packages displayed on your profile.</p>
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="cm-card p-4">
+              <h5 class="fw-bold mb-3">Add New Package</h5>
+              <form id="phServiceForm" class="d-grid gap-3">
+                <div><label class="cm-label">Package Title *</label><input class="cm-input" id="srvTitle" required placeholder="Candid Wedding Full Day"></div>
+                <div>
+                  <label class="cm-label">Category *</label>
+                  <select class="cm-select" id="srvCategory">
+                    {% for cat in categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+                  </select>
+                </div>
+                <div class="row g-2">
+                  <div class="col-6"><label class="cm-label">Price (₹) *</label><input class="cm-input" id="srvPrice" type="number" min="500" required></div>
+                  <div class="col-6"><label class="cm-label">Duration (hrs) *</label><input class="cm-input" id="srvHours" type="number" min="1" value="4" required></div>
+                </div>
+                <div><label class="cm-label">Deliverables</label><input class="cm-input" id="srvDeliverables" placeholder="300 edited photos + online gallery"></div>
+                <div><label class="cm-label">Description</label><textarea class="cm-textarea" id="srvDesc" rows="2"></textarea></div>
+                <button type="submit" class="btn-cm btn-cm-primary">Create Service</button>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="cm-card p-4">
+              <h5 class="fw-bold mb-3">Your Active Packages</h5>
+              <div id="phServicesList" class="d-grid gap-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PORTFOLIO MANAGEMENT -->
+      <div class="ph-tab d-none" id="tab-portfolio">
+        <h1 class="h2 fw-bold mb-1">Portfolio Management</h1>
+        <p class="text-secondary mb-4">Upload showcase images directly to S3 / cloud storage.</p>
+        <div class="cm-card p-4 mb-4">
+          <form id="phPortfolioForm" class="row g-3 align-items-end">
+            <div class="col-md-4"><label class="cm-label">Photo Title *</label><input class="cm-input" id="pfTitle" required placeholder="Sunset Bridal Portrait"></div>
+            <div class="col-md-3">
+              <label class="cm-label">Category</label>
+              <select class="cm-select" id="pfCat">
+                {% for cat in categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3"><label class="cm-label">Image File *</label><input class="cm-input" id="pfFile" type="file" accept=".png,.jpg,.jpeg,.webp,.svg" required></div>
+            <div class="col-md-2 d-grid"><button type="submit" class="btn-cm btn-cm-primary">Upload</button></div>
+          </form>
+        </div>
+        <div class="row g-3" id="phPortfolioGrid"></div>
+      </div>
+
+      <!-- EARNINGS & STATS -->
+      <div class="ph-tab d-none" id="tab-earnings">
+        <h1 class="h2 fw-bold mb-1">Earnings &amp; Booking Statistics</h1>
+        <p class="text-secondary mb-4">Financial performance and client satisfaction insights.</p>
+        <div class="cm-stats-grid mb-4" id="phEarningsKpis"></div>
+        <div class="cm-card p-4">
+          <h5 class="fw-bold mb-3">Recent Client Reviews</h5>
+          <div id="phReviewsList"></div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="ph-tab d-none" id="tab-notifications">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h1 class="h2 fw-bold mb-0">Studio Notifications</h1>
+          <button type="button" id="phMarkAllReadBtn" class="btn-cm btn-cm-outline btn-cm-sm">Mark All Read</button>
+        </div>
+        <div id="phNotificationsList" class="d-grid gap-3"></div>
+      </div>
+
+      <!-- PHOTOGRAPHER PROFILE -->
+      <div class="ph-tab d-none" id="tab-profile">
+        <h1 class="h2 fw-bold mb-4">Edit Photographer Profile</h1>
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="cm-card p-4">
+              <form id="phProfileForm" class="row g-3">
+                <div class="col-md-6"><label class="cm-label">Full / Studio Name</label><input class="cm-input" id="pProfName" required></div>
+                <div class="col-md-6"><label class="cm-label">City</label><input class="cm-input" id="pProfCity" required></div>
+                <div class="col-md-4"><label class="cm-label">Phone</label><input class="cm-input" id="pProfPhone" required></div>
+                <div class="col-md-4"><label class="cm-label">Experience (yrs)</label><input class="cm-input" id="pProfExp" type="number" min="0" required></div>
+                <div class="col-md-4"><label class="cm-label">Starting Price (₹)</label><input class="cm-input" id="pProfPrice" type="number" min="500" required></div>
+                <div class="col-12">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="cm-label mb-0">About / Bio</label>
+                    <button type="button" id="phAiBioBtn" class="btn-cm btn-cm-outline btn-cm-sm">AI Generate Bio</button>
+                  </div>
+                  <textarea class="cm-textarea" id="pProfDesc" rows="4" required></textarea>
+                </div>
+                <div class="col-12"><button type="submit" class="btn-cm btn-cm-primary">Save Studio Profile</button></div>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="cm-card p-4 text-center">
+              <img id="pProfAvatarPreview" src="/static/images/avatar-default.svg" alt="Avatar" class="rounded-4 mx-auto mb-3" style="width:128px;height:128px;object-fit:cover;">
+              <form id="phAvatarForm" class="d-grid gap-2">
+                <input class="cm-input" id="pProfAvatarFile" type="file" accept=".png,.jpg,.jpeg,.webp,.svg" required>
+                <button type="submit" class="btn-cm btn-cm-dark btn-cm-sm">Upload New Profile Photo</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/photographer_portal.js') }}"></script>
+{% endblock %}

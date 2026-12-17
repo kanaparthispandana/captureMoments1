@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="cm-section">
+  <div class="container-xl">
+    <div class="row g-5">
+      <div class="col-lg-5">
+        <span class="cm-chip cm-chip-accent">Concierge Desk</span>
+        <h1 class="cm-section-title mb-3">Get In Touch</h1>
+        <p class="text-secondary mb-4">
+          Need help planning a multi-day wedding shoot, enterprise photography contract, or onboarding your studio? Our team responds within 24 hours.
+        </p>
+        <div class="cm-card p-4 d-grid gap-3">
+          <div><strong>Email:</strong><br><span class="text-secondary">concierge@capturemoments.ai</span></div>
+          <div><strong>Phone:</strong><br><span class="text-secondary">+91 80 4123 9800</span></div>
+          <div><strong>Headquarters:</strong><br><span class="text-secondary">Indiranagar 100 Feet Road, Bengaluru 560038</span></div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="cm-card p-4 p-md-5">
+          <h3 class="fw-bold mb-3">Send Us a Message</h3>
+          <form id="contactForm" class="row g-3">
+            <div class="col-md-6">
+              <label class="cm-label" for="contactName">Your Name</label>
+              <input class="cm-input" id="contactName" required placeholder="Ananya Sharma">
+            </div>
+            <div class="col-md-6">
+              <label class="cm-label" for="contactEmail">Email Address</label>
+              <input class="cm-input" id="contactEmail" type="email" required placeholder="you@example.com">
+            </div>
+            <div class="col-12">
+              <label class="cm-label" for="contactSubject">Subject</label>
+              <input class="cm-input" id="contactSubject" required placeholder="Wedding booking inquiry">
+            </div>
+            <div class="col-12">
+              <label class="cm-label" for="contactMessage">Message</label>
+              <textarea class="cm-textarea" id="contactMessage" rows="5" required placeholder="Tell us about your event or question..."></textarea>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn-cm btn-cm-primary">Send Message</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById("contactForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const res = await CM.api("/api/contact", {
+      method: "POST",
+      body: {
+        name: document.getElementById("contactName").value,
+        email: document.getElementById("contactEmail").value,
+        subject: document.getElementById("contactSubject").value,
+        message: document.getElementById("contactMessage").value,
+      },
+    });
+    CM.toast(res.message, "success");
+    e.target.reset();
+  } catch (err) {
+    CM.toast(err.message, "error");
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Photography Services &amp; Categories — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="cm-section">
+  <div class="container-xl">
+    <div class="cm-section-head">
+      <div>
+        <span class="cm-chip cm-chip-accent">Full Service Catalog</span>
+        <h1 class="cm-section-title">Photography Categories &amp; Packages</h1>
+      </div>
+      <a href="/ai-finder" class="btn-cm btn-cm-primary">Match With AI Finder</a>
+    </div>
+
+    <div class="row g-4">
+      {% set cat_details = {
+        'Wedding': 'Full-day candid, traditional, and cinematic bridal storytelling with multi-photographer teams.',
+        'Pre-Wedding': 'Golden-hour outdoor and destination couple sessions crafted around your theme.',
+        'Birthday': 'Milestone parties, cake smash moments, and candid family celebrations.',
+        'Baby Photography': 'Gentle newborn and infant studio sessions with cozy props and safe lighting.',
+        'Maternity': 'Graceful indoor studio and botanical outdoor maternity portraits.',
+        'Fashion': 'Editorial lookbooks, designer campaigns, and high-fashion model portfolios.',
+        'Portrait': 'Executive headshots, actor portfolios, and artistic personal portraiture.',
+        'Product Photography': 'Crisp e-commerce, jewelry, culinary, and commercial brand tabletop shoots.',
+        'Event Photography': 'Concerts, cultural festivals, galas, and private social gatherings.',
+        'Travel Photography': 'Destination vacation shoots, heritage walks, and hospitality visual stories.',
+        'Graduation': 'Campus convocation memories, cap-and-gown portraits, and family keepsakes.',
+        'Corporate Events': 'Conferences, town halls, product launches, and rapid press-ready coverage.',
+        'Other': 'Custom architectural, real estate, pet, or bespoke documentary assignments.'
+      } %}
+      {% for cat in categories %}
+      <div class="col-md-6 col-lg-4">
+        <div class="cm-card cm-card-hover p-4 h-100 d-flex flex-column">
+          <span class="cm-chip cm-chip-accent align-self-start mb-2">{{ cat }}</span>
+          <h4 class="fw-bold mb-2">{{ cat }}</h4>
+          <p class="text-secondary small flex-grow-1">{{ cat_details.get(cat, 'Tailored photography services.') }}</p>
+          <div class="d-flex gap-2 pt-2">
+            <a href="/photographers?category={{ cat | urlencode }}" class="btn-cm btn-cm-outline btn-cm-sm">Browse Talent</a>
+            <a href="/ai-finder?category={{ cat | urlencode }}" class="btn-cm btn-cm-dark btn-cm-sm">AI Match</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% block title %}CaptureMoments — Capture Your Moments. Find Your Perfect Photographer.{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="cm-hero">
+  <div class="container-xl cm-hero-grid">
+    <div>
+      <span class="cm-eyebrow">AI-Powered Photography Marketplace</span>
+      <h1>Capture Your Moments. Find Your Perfect Photographer.</h1>
+      <p class="lead">
+        Discover talented photographers, compare services, check availability and book your perfect
+        photographer with AI-powered recommendations.
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="/photographers" class="btn-cm btn-cm-primary">Find a Photographer</a>
+        <a href="/ai-finder" class="btn-cm btn-cm-light-outline">Get AI Recommendation</a>
+      </div>
+
+      <!-- Smart AI Search Bar -->
+      <form class="cm-hero-search" id="heroSmartSearchForm">
+        <input type="text" id="heroSmartQuery"
+               placeholder="Try: 'Candid wedding photographer in Bengaluru under 40000'..."
+               aria-label="AI Smart Search">
+        <button type="submit" class="btn-cm btn-cm-primary btn-cm-sm">AI Smart Search</button>
+      </form>
+    </div>
+
+    <div class="cm-hero-card">
+      <img src="/static/images/hero-studio.svg" alt="CaptureMoments Studio Visual" class="rounded-4 w-100 mb-3">
+      <div class="d-flex justify-content-between align-items-center px-2">
+        <div>
+          <div class="small text-light text-opacity-75">Verified Cloud Booking</div>
+          <div class="fw-semibold text-white">Real-Time Availability &amp; AI Match</div>
+        </div>
+        <span class="ai-match-pill">98% AI Match</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Statistics Strip -->
+<section class="py-5">
+  <div class="container-xl">
+    <div class="cm-stats-grid" id="homeStatsGrid">
+      <div class="cm-stat-box">
+        <div class="cm-stat-value" id="statPhotographers">--</div>
+        <div class="cm-stat-label">Verified Photographers</div>
+      </div>
+      <div class="cm-stat-box">
+        <div class="cm-stat-value" id="statShoots">--</div>
+        <div class="cm-stat-label">Moments Captured</div>
+      </div>
+      <div class="cm-stat-box">
+        <div class="cm-stat-value" id="statCities">--</div>
+        <div class="cm-stat-label">Cities Covered</div>
+      </div>
+      <div class="cm-stat-box">
+        <div class="cm-stat-value" id="statRating">--</div>
+        <div class="cm-stat-label">Average Client Rating</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Photographers -->
+<section class="cm-section pt-3">
+  <div class="container-xl">
+    <div class="cm-section-head">
+      <div>
+        <span class="cm-chip cm-chip-accent">Curated Talent</span>
+        <h2 class="cm-section-title">Featured Photographers</h2>
+      </div>
+      <a href="/photographers" class="btn-cm btn-cm-outline">Browse All Photographers &rarr;</a>
+    </div>
+    <div class="row g-4" id="featuredPhotographersGrid">
+      <div class="col-12 py-4"><div class="cm-spinner"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Popular Photography Categories -->
+<section class="cm-section cm-section-muted">
+  <div class="container-xl">
+    <div class="cm-section-head">
+      <div>
+        <span class="cm-chip cm-chip-accent">13+ Specialties</span>
+        <h2 class="cm-section-title">Popular Photography Categories</h2>
+      </div>
+      <a href="/services" class="btn-cm btn-cm-outline">Explore All Services</a>
+    </div>
+    <div class="row g-3">
+      {% set cat_icons = {
+        'Wedding': '&#128141;', 'Pre-Wedding': '&#10024;', 'Birthday': '&#127874;',
+        'Baby Photography': '&#128118;', 'Maternity': '&#127800;', 'Fashion': '&#128087;',
+        'Portrait': '&#128248;', 'Product Photography': '&#128230;', 'Event Photography': '&#127881;',
+        'Travel Photography': '&#9992;', 'Graduation': '&#127891;', 'Corporate Events': '&#128188;',
+        'Other': '&#127912;'
+      } %}
+      {% for cat in categories %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/photographers?category={{ cat | urlencode }}" class="cm-card cm-card-hover d-block p-3 h-100">
+          <div class="d-flex align-items-center gap-3">
+            <span class="fs-3">{{ cat_icons.get(cat, '&#128247;') | safe }}</span>
+            <div>
+              <div class="fw-bold">{{ cat }}</div>
+              <small class="text-secondary">View specialists</small>
+            </div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="cm-section">
+  <div class="container-xl">
+    <div class="text-center mb-5">
+      <span class="cm-chip cm-chip-accent">Seamless Workflow</span>
+      <h2 class="cm-section-title">How CaptureMoments Works</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="cm-card p-4 h-100">
+          <div class="cm-chip cm-chip-accent mb-3">Step 01</div>
+          <h4 class="fw-bold">Tell Our AI Your Vision</h4>
+          <p class="text-secondary mb-0">
+            Answer 8 quick questions—category, location, date, budget, style, and setting—or type a natural search query.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="cm-card p-4 h-100">
+          <div class="cm-chip cm-chip-accent mb-3">Step 02</div>
+          <h4 class="fw-bold">Compare Verified Matches</h4>
+          <p class="text-secondary mb-0">
+            Review AI match percentages, portfolios, transparent package pricing, authentic reviews, and live calendar availability.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="cm-card p-4 h-100">
+          <div class="cm-chip cm-chip-accent mb-3">Step 03</div>
+          <h4 class="fw-bold">Book Without Double-Booking</h4>
+          <p class="text-secondary mb-0">
+            Reserve your date &amp; time slot with automatic conflict prevention and instant SNS + dashboard notifications.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Why CaptureMoments -->
+<section class="cm-section cm-section-muted">
+  <div class="container-xl">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="cm-chip cm-chip-accent">Built Like A Cloud Startup</span>
+        <h2 class="cm-section-title mb-3">Why Families &amp; Brands Choose CaptureMoments</h2>
+        <p class="text-secondary mb-4">
+          Every photographer undergoes manual verification, real calendar enforcement, and transparent review sentiment tracking.
+        </p>
+        <div class="d-grid gap-3">
+          <div class="cm-card p-3">
+            <strong>Explainable AI Matching</strong>
+            <div class="small text-secondary">Weighted scoring across category, city, budget, real availability, style, and rating—never fabricated slots.</div>
+          </div>
+          <div class="cm-card p-3">
+            <strong>Zero Double-Booking Guarantee</strong>
+            <div class="small text-secondary">Real-time calendar locks and time-overlap validation protect every confirmed shoot.</div>
+          </div>
+          <div class="cm-card p-3">
+            <strong>AWS-Ready Cloud Reliability</strong>
+            <div class="small text-secondary">Designed for EC2, DynamoDB, S3 portfolio media, SNS instant alerts, and Amazon Bedrock AI.</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="row g-3">
+          <div class="col-6"><img src="/static/images/sample-wedding.svg" alt="Wedding Photography" class="rounded-4 shadow-sm"></div>
+          <div class="col-6"><img src="/static/images/sample-fashion.svg" alt="Fashion Photography" class="rounded-4 shadow-sm"></div>
+          <div class="col-6"><img src="/static/images/sample-travel.svg" alt="Travel Photography" class="rounded-4 shadow-sm"></div>
+          <div class="col-6"><img src="/static/images/sample-portrait.svg" alt="Portrait Photography" class="rounded-4 shadow-sm"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Customer Reviews -->
+<section class="cm-section">
+  <div class="container-xl">
+    <div class="cm-section-head">
+      <div>
+        <span class="cm-chip cm-chip-accent">Verified Feedback</span>
+        <h2 class="cm-section-title">Loved By Customers Across India</h2>
+      </div>
+      <a href="/ai-finder" class="btn-cm btn-cm-dark">Try AI Photographer Finder</a>
+    </div>
+    <div class="row g-4" id="homeReviewsGrid">
+      <div class="col-12 py-3"><div class="cm-spinner"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5">
+  <div class="container-xl">
+    <div class="rounded-4 p-5 text-white text-center" style="background: linear-gradient(135deg, #141418 0%, #3a2414 100%);">
+      <h2 class="display-6 fw-bold mb-3">Ready to Book Your Next Shoot?</h2>
+      <p class="text-light text-opacity-75 mx-auto mb-4" style="max-width: 600px;">
+        Get matched with verified photographers in seconds or join as a creative studio partner to grow your bookings.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-3">
+        <a href="/ai-finder" class="btn-cm btn-cm-primary">Get AI Recommendation</a>
+        <a href="/register" class="btn-cm btn-cm-light-outline">Create Free Account</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const smartForm = document.getElementById("heroSmartSearchForm");
+  if (smartForm) {
+    smartForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = document.getElementById("heroSmartQuery").value.trim();
+      window.location.href = q ? `/photographers?smart=${encodeURIComponent(q)}` : "/photographers";
+    });
+  }
+
+  try {
+    const data = await CM.api("/api/home-stats");
+    document.getElementById("statPhotographers").textContent = data.stats.verified_photographers + "+";
+    document.getElementById("statShoots").textContent = data.stats.completed_shoots.toLocaleString("en-IN") + "+";
+    document.getElementById("statCities").textContent = data.stats.cities_covered + "+";
+    document.getElementById("statRating").textContent = Number(data.stats.average_rating).toFixed(1) + "★";
+
+    const phGrid = document.getElementById("featuredPhotographersGrid");
+    if (data.featured_photographers.length) {
+      phGrid.innerHTML = data.featured_photographers
+        .slice(0, 6)
+        .map((p) => `<div class="col-md-6 col-lg-4">${CM.renderPhotographerCard(p, '<span class="cm-chip cm-chip-accent">Featured</span>')}</div>`)
+        .join("");
+    } else {
+      phGrid.innerHTML = `<div class="col-12"><div class="cm-empty">No featured photographers yet.</div></div>`;
+    }
+
+    const revGrid = document.getElementById("homeReviewsGrid");
+    if (data.recent_reviews.length) {
+      revGrid.innerHTML = data.recent_reviews
+        .slice(0, 3)
+        .map((r) => `
+          <div class="col-md-4">
+            <div class="cm-card p-4 h-100">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-warning fw-bold">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+                <span class="cm-chip">${CM.escapeHtml(r.category || "Shoot")}</span>
+              </div>
+              <p class="mb-3">"${CM.escapeHtml(r.comment)}"</p>
+              <div class="small fw-bold">${CM.escapeHtml(r.customer_name)}</div>
+            </div>
+          </div>
+        `).join("");
+    }
+  } catch (err) {
+    CM.toast("Unable to load featured data: " + err.message, "error");
+  }
+});
+</script>
+{% endblock %}

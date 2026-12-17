@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}About CaptureMoments — AI Photographer Booking Platform{% endblock %}
+
+{% block content %}
+<section class="cm-hero py-5">
+  <div class="container-xl py-3">
+    <span class="cm-eyebrow">Our Story &amp; Cloud Architecture</span>
+    <h1 class="mt-3">Connecting Stories With Verified Visual Artists</h1>
+    <p class="lead mb-0">
+      CaptureMoments replaces fragmented social-media inquiries with transparent pricing, real-time calendar verification, and AI-powered photographer matching.
+    </p>
+  </div>
+</section>
+
+<section class="cm-section">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="cm-card p-4 h-100">
+          <h3 class="fw-bold mb-3">Why We Built CaptureMoments</h3>
+          <p class="text-secondary">
+            Finding a reliable photographer for weddings, corporate summits, milestones, or brand launches typically involves endless DM threads, opaque pricing, and double-booking risks.
+          </p>
+          <p class="text-secondary mb-0">
+            CaptureMoments unifies verified studio portfolios, explicit date-slot calendars, automated SNS lifecycle alerts, and explainable AI recommendations in one responsive platform.
+          </p>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="cm-card p-4 h-100">
+          <h3 class="fw-bold mb-3">AWS Cloud &amp; AI Foundation</h3>
+          <ul class="list-unstyled d-grid gap-2 text-secondary mb-0">
+            <li><strong>Compute:</strong> Python Flask REST API hosted on Amazon EC2 behind Gunicorn &amp; Nginx.</li>
+            <li><strong>Database:</strong> Amazon DynamoDB single-digit-ms NoSQL tables with GSIs for users, bookings &amp; reviews.</li>
+            <li><strong>Media:</strong> Amazon S3 validated object storage for high-resolution portfolios &amp; avatars.</li>
+            <li><strong>Notifications:</strong> Amazon SNS event fan-out + persistent in-app notification center.</li>
+            <li><strong>Intelligence:</strong> Modular AI layer supporting Amazon Bedrock &amp; deterministic weighted scoring.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

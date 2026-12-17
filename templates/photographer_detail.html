@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Photographer Profile — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="cm-section pt-5">
+  <div class="container-xl" id="photographerDetailRoot" data-photographer-id="{{ photographer_id }}">
+    <div class="py-5"><div class="cm-spinner"></div></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const root = document.getElementById("photographerDetailRoot");
+  const pid = root.dataset.photographerId;
+
+  try {
+    const data = await CM.api(`/api/photographers/${encodeURIComponent(pid)}`);
+    const ph = data.photographer;
+    const services = data.services || [];
+    const reviews = data.reviews || [];
+    const avail = data.availability || { open_dates: [], blocked_dates: [], booked_dates: [] };
+
+    root.innerHTML = `
+      <div class="cm-card p-4 p-md-5 mb-4">
+        <div class="row g-4 align-items-center">
+          <div class="col-md-auto text-center">
+            <img src="${CM.escapeHtml(ph.profile_image)}" alt="${CM.escapeHtml(ph.full_name)}"
+                 class="rounded-4 shadow-sm" style="width:140px;height:140px;object-fit:cover;"
+                 onerror="this.src='/static/images/avatar-default.svg'">
+          </div>
+          <div class="col-md">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+              <span class="status-badge status-approved">Verified Studio</span>
+              <span class="cm-chip">${CM.escapeHtml(ph.city)}</span>
+              <span class="cm-chip">${ph.experience_years} Years Experience</span>
+              <span class="cm-chip">${CM.escapeHtml(ph.indoor_outdoor || "Both")} Shoots</span>
+            </div>
+            <h1 class="display-6 fw-bold mb-2">${CM.escapeHtml(ph.full_name)}</h1>
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+              <span class="fw-bold text-warning fs-5">★ ${Number(ph.rating || 0).toFixed(1)}</span>
+              <span class="text-secondary">${ph.review_count || 0} verified reviews</span>
+              <span class="text-secondary">&bull;</span>
+              <span>Starting at <strong>${CM.formatINR(ph.starting_price)}</strong></span>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              ${(ph.categories || []).map((c) => `<span class="cm-chip cm-chip-accent">${CM.escapeHtml(c)}</span>`).join("")}
+              ${(ph.styles || []).map((s) => `<span class="cm-chip">${CM.escapeHtml(s)}</span>`).join("")}
+            </div>
+            <p class="text-secondary mb-0">${CM.escapeHtml(ph.description)}</p>
+          </div>
+          <div class="col-lg-auto d-grid gap-2">
+            <a href="/customer/book?photographer_id=${CM.escapeHtml(ph.photographer_id)}" class="btn-cm btn-cm-primary">Book Now</a>
+            <a href="/ai-finder?category=${encodeURIComponent((ph.categories || [""])[0])}&city=${encodeURIComponent(ph.city)}" class="btn-cm btn-cm-outline">Get AI Recommendation</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <!-- Portfolio -->
+          <div class="cm-card p-4 mb-4">
+            <h3 class="fw-bold mb-3">Portfolio Showcase</h3>
+            ${
+              (ph.portfolio || []).length
+                ? `<div class="row g-3">
+                    ${ph.portfolio.map((item) => `
+                      <div class="col-md-6">
+                        <div class="border rounded-4 overflow-hidden">
+                          <img src="${CM.escapeHtml(item.url)}" alt="${CM.escapeHtml(item.title)}" class="w-100" style="height:220px;object-fit:cover;"
+                               onerror="this.src='/static/images/sample-wedding.svg'">
+                          <div class="p-2 px-3 d-flex justify-content-between align-items-center bg-light">
+                            <span class="small fw-semibold">${CM.escapeHtml(item.title)}</span>
+                            <span class="cm-chip">${CM.escapeHtml(item.category)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    `).join("")}
+                  </div>`
+                : `<div class="cm-empty">No portfolio images uploaded yet.</div>`
+            }
+          </div>
+
+          <!-- Services -->
+          <div class="cm-card p-4 mb-4">
+            <h3 class="fw-bold mb-3">Packages &amp; Services</h3>
+            ${
+              services.length
+                ? `<div class="d-grid gap-3">
+                    ${services.map((srv) => `
+                      <div class="border rounded-4 p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div>
+                          <span class="cm-chip cm-chip-accent mb-1">${CM.escapeHtml(srv.category)}</span>
+                          <h5 class="fw-bold mb-1">${CM.escapeHtml(srv.title)}</h5>
+                          <div class="small text-secondary">${srv.duration_hours} hrs &bull; ${CM.escapeHtml(srv.deliverables)}</div>
+                          ${srv.description ? `<div class="small text-secondary mt-1">${CM.escapeHtml(srv.description)}</div>` : ""}
+                        </div>
+                        <div class="text-end">
+                          <div class="fs-5 fw-bold mb-2">${CM.formatINR(srv.price)}</div>
+                          <a href="/customer/book?photographer_id=${CM.escapeHtml(ph.photographer_id)}&service_id=${CM.escapeHtml(srv.service_id)}" class="btn-cm btn-cm-dark btn-cm-sm">Select &amp; Book</a>
+                        </div>
+                      </div>
+                    `).join("")}
+                  </div>`
+                : `<div class="cm-empty">Standard custom booking starts at ${CM.formatINR(ph.starting_price)}.</div>`
+            }
+          </div>
+
+          <!-- Reviews -->
+          <div class="cm-card p-4">
+            <h3 class="fw-bold mb-3">Client Reviews (${reviews.length})</h3>
+            ${
+              reviews.length
+                ? `<div class="d-grid gap-3">
+                    ${reviews.map((r) => `
+                      <div class="border-bottom pb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                          <strong>${CM.escapeHtml(r.customer_name)}</strong>
+                          <span class="text-warning fw-bold">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+                        </div>
+                        <p class="mb-1 text-secondary">${CM.escapeHtml(r.comment)}</p>
+                        <small class="text-secondary">${CM.escapeHtml((r.created_at || "").slice(0, 10))} &bull; ${CM.escapeHtml(r.category || "")}</small>
+                      </div>
+                    `).join("")}
+                  </div>`
+                : `<div class="cm-empty">No client reviews yet.</div>`
+            }
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="cm-card p-4 mb-4">
+            <h4 class="fw-bold mb-3">Live Availability</h4>
+            <p class="small text-secondary">Check open calendar dates before booking. Overlapping confirmed shoots are automatically prevented.</p>
+            <div class="mb-3">
+              <strong class="small d-block mb-2">Upcoming Open Dates</strong>
+              <div class="d-flex flex-wrap gap-2">
+                ${
+                  avail.open_dates.length
+                    ? avail.open_dates.slice(0, 10).map((d) => `<span class="status-badge status-available">${CM.escapeHtml(d)}</span>`).join("")
+                    : `<span class="small text-secondary">Contact or select a date in booking form to check.</span>`
+                }
+              </div>
+            </div>
+            ${
+              avail.booked_dates.length
+                ? `<div class="mb-3">
+                    <strong class="small d-block mb-2">Booked Dates</strong>
+                    <div class="d-flex flex-wrap gap-2">
+                      ${avail.booked_dates.map((d) => `<span class="status-badge status-Pending">${CM.escapeHtml(d)}</span>`).join("")}
+                    </div>
+                  </div>`
+                : ""
+            }
+            <div class="border-top pt-3 mt-3">
+              <label class="cm-label" for="quickAvailDate">Instant Date &amp; Time Check</label>
+              <div class="d-grid gap-2">
+                <input type="date" id="quickAvailDate" class="cm-input">
+                <input type="time" id="quickAvailTime" class="cm-input" value="10:00">
+                <button type="button" id="quickAvailBtn" class="btn-cm btn-cm-outline btn-cm-sm">Check Availability</button>
+                <div id="quickAvailResult" class="small"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("quickAvailBtn")?.addEventListener("click", async () => {
+      const d = document.getElementById("quickAvailDate").value;
+      const t = document.getElementById("quickAvailTime").value || "10:00";
+      const out = document.getElementById("quickAvailResult");
+      if (!d) {
+        out.innerHTML = `<span class="text-danger">Please choose a date.</span>`;
+        return;
+      }
+      try {
+        const res = await CM.api(`/api/availability/${encodeURIComponent(pid)}/check?date=${encodeURIComponent(d)}&time=${encodeURIComponent(t)}`);
+        out.innerHTML = res.available
+          ? `<span class="text-success fw-semibold">&#10003; ${CM.escapeHtml(res.reason)}</span>`
+          : `<span class="text-danger fw-semibold">&#10007; ${CM.escapeHtml(res.reason)}</span>`;
+      } catch (err) {
+        out.innerHTML = `<span class="text-danger">${CM.escapeHtml(err.message)}</span>`;
+      }
+    });
+  } catch (err) {
+    root.innerHTML = `<div class="cm-empty"><h4>Photographer Not Found</h4><p>${CM.escapeHtml(err.message)}</p><a href="/photographers" class="btn-cm btn-cm-dark">Back to Browse</a></div>`;
+  }
+});
+</script>
+{% endblock %}

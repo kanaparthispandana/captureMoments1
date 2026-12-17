@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Browse Photographers — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="cm-section pt-5">
+  <div class="container-xl">
+    <div class="cm-section-head">
+      <div>
+        <span class="cm-chip cm-chip-accent">Verified Talent Directory</span>
+        <h1 class="cm-section-title">Browse &amp; Filter Photographers</h1>
+      </div>
+      <a href="/ai-finder" class="btn-cm btn-cm-primary">Get AI Recommendation</a>
+    </div>
+
+    <!-- Search & Smart Search Bar -->
+    <div class="cm-card p-3 p-md-4 mb-4">
+      <div class="row g-3 align-items-end">
+        <div class="col-lg-5">
+          <label class="cm-label" for="filterQ">Search or Ask AI (e.g. "candid wedding Bengaluru under 40000")</label>
+          <input class="cm-input" id="filterQ" placeholder="Search by name, city, style, or natural language...">
+        </div>
+        <div class="col-md-4 col-lg-2">
+          <label class="cm-label" for="filterLocation">Location / City</label>
+          <input class="cm-input" id="filterLocation" placeholder="Bengaluru, Mumbai...">
+        </div>
+        <div class="col-md-4 col-lg-3">
+          <label class="cm-label" for="filterCategory">Photography Type</label>
+          <select class="cm-select" id="filterCategory">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4 col-lg-2 d-grid">
+          <button type="button" id="runFilterBtn" class="btn-cm btn-cm-dark">Search</button>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <label class="cm-label" for="filterMinPrice">Min Price (₹)</label>
+          <input class="cm-input" id="filterMinPrice" type="number" min="0" placeholder="0">
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+          <label class="cm-label" for="filterMaxPrice">Max Budget (₹)</label>
+          <input class="cm-input" id="filterMaxPrice" type="number" min="0" placeholder="50000">
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+          <label class="cm-label" for="filterRating">Min Rating</label>
+          <select class="cm-select" id="filterRating">
+            <option value="">Any Rating</option>
+            <option value="4.5">4.5★ &amp; up</option>
+            <option value="4">4.0★ &amp; up</option>
+            <option value="3">3.0★ &amp; up</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+          <label class="cm-label" for="filterExp">Experience</label>
+          <select class="cm-select" id="filterExp">
+            <option value="">Any Experience</option>
+            <option value="3">3+ Years</option>
+            <option value="5">5+ Years</option>
+            <option value="8">8+ Years</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-6 col-lg-2">
+          <label class="cm-label" for="filterDate">Available On</label>
+          <input class="cm-input" id="filterDate" type="date">
+        </div>
+        <div class="col-6 col-md-6 col-lg-2">
+          <label class="cm-label" for="filterSort">Sort By</label>
+          <select class="cm-select" id="filterSort">
+            <option value="recommended">Recommended</option>
+            <option value="highest_rated">Highest Rated</option>
+            <option value="lowest_price">Lowest Price</option>
+            <option value="most_experienced">Most Experienced</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-3 border-top gap-2">
+        <div id="smartSearchBanner" class="small text-secondary"></div>
+        <div class="d-flex gap-2">
+          <button type="button" id="aiSmartSearchBtn" class="btn-cm btn-cm-outline btn-cm-sm">Run AI Smart Search</button>
+          <button type="button" id="resetFiltersBtn" class="btn-cm btn-cm-outline btn-cm-sm">Reset Filters</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <span class="small text-secondary" id="resultsCountLabel">Loading photographers...</span>
+    </div>
+
+    <div class="row g-4" id="photographersGrid">
+      <div class="col-12 py-5"><div class="cm-spinner"></div></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/photographers.js') }}"></script>
+{% endblock %}

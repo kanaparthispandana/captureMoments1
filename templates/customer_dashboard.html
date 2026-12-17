@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% block title %}Customer Portal — CaptureMoments{% endblock %}
+
+{% block content %}
+<div class="cm-portal-wrap" id="customerPortalRoot"
+     data-initial-tab="{{ initial_tab | default('overview') }}"
+     data-prefill-photographer="{{ photographer_id | default('') }}"
+     data-prefill-service="{{ service_id | default('') }}"
+     data-booking-id="{{ booking_id | default('') }}">
+  <aside class="cm-sidebar">
+    <div class="cm-sidebar-header">
+      <div class="small text-light text-opacity-50 text-uppercase">Customer Portal</div>
+      <div class="fw-bold fs-5 text-white" id="custSidebarName">Welcome</div>
+    </div>
+    <button class="cm-sidebar-btn" data-tab="overview">Dashboard Overview</button>
+    <button class="cm-sidebar-btn" data-tab="book">Book a Photographer</button>
+    <button class="cm-sidebar-btn" data-tab="bookings">My Bookings</button>
+    <button class="cm-sidebar-btn" data-tab="search">Search Photographers</button>
+    <button class="cm-sidebar-btn" data-tab="ai">AI Recommendations</button>
+    <button class="cm-sidebar-btn" data-tab="reviews">Reviews &amp; Ratings</button>
+    <button class="cm-sidebar-btn" data-tab="notifications">
+      <span>Notifications</span>
+      <span class="badge bg-warning text-dark rounded-pill d-none" id="custNotifBadge">0</span>
+    </button>
+    <button class="cm-sidebar-btn" data-tab="profile">My Profile</button>
+  </aside>
+
+  <section class="cm-portal-main">
+    <div id="custAuthGuard" class="d-none">
+      <div class="cm-card p-5 text-center mx-auto" style="max-width:520px;">
+        <h3 class="fw-bold mb-2">Customer Sign In Required</h3>
+        <p class="text-secondary mb-4">Please log in with a customer account to manage bookings, availability checks, and reviews.</p>
+        <a href="/login?next={{ request.full_path | urlencode }}" class="btn-cm btn-cm-primary">Go to Login</a>
+      </div>
+    </div>
+
+    <div id="custPortalContent" class="d-none">
+      <!-- OVERVIEW TAB -->
+      <div class="cust-tab d-none" id="tab-overview">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+          <div>
+            <h1 class="h2 fw-bold mb-1">Customer Dashboard</h1>
+            <p class="text-secondary mb-0">Track your bookings, discover AI-matched studios, and manage upcoming shoots.</p>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn-cm btn-cm-outline btn-cm-sm" onclick="CustomerPortal.switchTab('ai')">Get AI Match</button>
+            <button class="btn-cm btn-cm-primary btn-cm-sm" onclick="CustomerPortal.switchTab('book')">New Booking</button>
+          </div>
+        </div>
+        <div class="cm-stats-grid mb-4" id="custKpis"></div>
+        <div class="cm-card p-4">
+          <h4 class="fw-bold mb-3">Recent Bookings</h4>
+          <div id="custRecentBookings"></div>
+        </div>
+      </div>
+
+      <!-- BOOKING FORM TAB -->
+      <div class="cust-tab d-none" id="tab-book">
+        <h1 class="h2 fw-bold mb-1">Book a Photographer</h1>
+        <p class="text-secondary mb-4">Verify live studio availability and review your booking summary before submitting.</p>
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <div class="cm-card p-4">
+              <form id="bookingForm" class="row g-3">
+                <div class="col-md-6">
+                  <label class="cm-label" for="bkPhotographer">Photographer *</label>
+                  <select class="cm-select" id="bkPhotographer" required></select>
+                </div>
+                <div class="col-md-6">
+                  <label class="cm-label" for="bkCategory">Photography Type *</label>
+                  <select class="cm-select" id="bkCategory" required>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="cm-label" for="bkService">Package / Service</label>
+                  <select class="cm-select" id="bkService">
+                    <option value="">Standard Custom Session (Starting Price)</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="cm-label" for="bkDate">Event Date *</label>
+                  <input class="cm-input" id="bkDate" type="date" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="cm-label" for="bkTime">Event Start Time *</label>
+                  <input class="cm-input" id="bkTime" type="time" value="10:00" required>
+                </div>
+                <div class="col-12">
+                  <label class="cm-label" for="bkLocation">Event Location / Venue *</label>
+                  <input class="cm-input" id="bkLocation" required placeholder="Taj West End, Bengaluru">
+                </div>
+                <div class="col-12">
+                  <label class="cm-label" for="bkReq">Additional Requirements</label>
+                  <textarea class="cm-textarea" id="bkReq" rows="3" placeholder="Shot list, lighting preference, deliverables..."></textarea>
+                </div>
+                <div class="col-12 d-flex flex-wrap gap-2 align-items-center">
+                  <button type="button" id="bkCheckAvailBtn" class="btn-cm btn-cm-outline">Check Availability</button>
+                  <button type="submit" class="btn-cm btn-cm-primary">Confirm Booking Request</button>
+                </div>
+                <div class="col-12">
+                  <div id="bkAvailBanner" class="small"></div>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="cm-card p-4">
+              <h4 class="fw-bold mb-3">Booking Summary</h4>
+              <div id="bkSummaryBox" class="d-grid gap-2 small"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MY BOOKINGS TAB -->
+      <div class="cust-tab d-none" id="tab-bookings">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+          <div>
+            <h1 class="h2 fw-bold mb-1">My Bookings</h1>
+            <p class="text-secondary mb-0">View status updates, confirm accepted requests, or leave reviews after completion.</p>
+          </div>
+          <select class="cm-select" id="custBookingStatusFilter" style="max-width:200px;">
+            <option value="all">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Accepted">Accepted</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+        <div id="custBookingsList"></div>
+      </div>
+
+      <!-- SEARCH PHOTOGRAPHERS TAB -->
+      <div class="cust-tab d-none" id="tab-search">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h1 class="h2 fw-bold mb-0">Search Verified Photographers</h1>
+          <a href="/photographers" class="btn-cm btn-cm-outline btn-cm-sm">Open Full Filter Directory</a>
+        </div>
+        <div class="cm-card p-3 mb-4">
+          <div class="row g-2">
+            <div class="col-md-5"><input class="cm-input" id="custSearchQ" placeholder="Search name, city, style..."></div>
+            <div class="col-md-4">
+              <select class="cm-select" id="custSearchCat">
+                <option value="">All Categories</option>
+                {% for cat in categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3 d-grid"><button type="button" id="custSearchBtn" class="btn-cm btn-cm-dark">Filter</button></div>
+          </div>
+        </div>
+        <div class="row g-4" id="custSearchGrid"></div>
+      </div>
+
+      <!-- AI RECOMMENDATIONS TAB -->
+      <div class="cust-tab d-none" id="tab-ai">
+        <h1 class="h2 fw-bold mb-1">AI Recommendations</h1>
+        <p class="text-secondary mb-4">Get ranked matches tailored to your event brief and live calendar availability.</p>
+        <div class="cm-card p-4 mb-4">
+          <form id="custAiForm" class="row g-3">
+            <div class="col-md-4">
+              <label class="cm-label">Category</label>
+              <select class="cm-select" id="cAiCat">
+                <option value="">Any</option>
+                {% for cat in categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4"><label class="cm-label">City</label><input class="cm-input" id="cAiCity" placeholder="Bengaluru"></div>
+            <div class="col-md-4"><label class="cm-label">Event Date</label><input class="cm-input" id="cAiDate" type="date"></div>
+            <div class="col-md-3"><label class="cm-label">Budget (₹)</label><input class="cm-input" id="cAiBudget" type="number" placeholder="35000"></div>
+            <div class="col-md-3">
+              <label class="cm-label">Style</label>
+              <select class="cm-select" id="cAiStyle">
+                <option value="">Any</option>
+                {% for st in styles %}<option value="{{ st }}">{{ st }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="cm-label">Setting</label>
+              <select class="cm-select" id="cAiSetting">
+                <option value="Both">Both</option><option value="Outdoor">Outdoor</option><option value="Indoor">Indoor</option>
+              </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+              <button type="submit" class="btn-cm btn-cm-primary w-100">Match Photographers</button>
+            </div>
+          </form>
+        </div>
+        <div id="custAiResults" class="d-grid gap-3"></div>
+      </div>
+
+      <!-- REVIEWS TAB -->
+      <div class="cust-tab d-none" id="tab-reviews">
+        <h1 class="h2 fw-bold mb-1">Reviews &amp; Ratings</h1>
+        <p class="text-secondary mb-4">Share feedback for completed photography sessions.</p>
+        <div id="custReviewsPanel"></div>
+      </div>
+
+      <!-- NOTIFICATIONS TAB -->
+      <div class="cust-tab d-none" id="tab-notifications">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h1 class="h2 fw-bold mb-0">Notifications</h1>
+          <button type="button" id="custMarkAllReadBtn" class="btn-cm btn-cm-outline btn-cm-sm">Mark All Read</button>
+        </div>
+        <div id="custNotificationsList" class="d-grid gap-3"></div>
+      </div>
+
+      <!-- PROFILE TAB -->
+      <div class="cust-tab d-none" id="tab-profile">
+        <h1 class="h2 fw-bold mb-4">My Profile</h1>
+        <div class="cm-card p-4" style="max-width:680px;">
+          <form id="custProfileForm" class="row g-3">
+            <div class="col-md-6"><label class="cm-label">Full Name</label><input class="cm-input" id="profName" required></div>
+            <div class="col-md-6"><label class="cm-label">Email</label><input class="cm-input" id="profEmail" disabled></div>
+            <div class="col-md-6"><label class="cm-label">Mobile Number</label><input class="cm-input" id="profMobile" required></div>
+            <div class="col-md-6"><label class="cm-label">City</label><input class="cm-input" id="profCity" required></div>
+            <div class="col-12">
+              <label class="cm-label">Preferred Photography Type</label>
+              <select class="cm-select" id="profCategory">
+                {% for cat in categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-12"><button type="submit" class="btn-cm btn-cm-primary">Save Profile</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/customer_portal.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% block title %}Create Account — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="cm-section">
+  <div class="container-xl">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="cm-card p-4 p-md-5">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+              <span class="cm-chip cm-chip-accent mb-2">Join CaptureMoments</span>
+              <h1 class="h2 fw-bold mb-0">Create Your Account</h1>
+            </div>
+            <div class="btn-group" role="group">
+              <button type="button" class="btn-cm btn-cm-dark btn-cm-sm" id="tabCustomerBtn">I'm a Customer</button>
+              <button type="button" class="btn-cm btn-cm-outline btn-cm-sm" id="tabPhotographerBtn">I'm a Photographer</button>
+            </div>
+          </div>
+
+          <div id="regErrorBox" class="alert alert-danger d-none small"></div>
+
+          <!-- CUSTOMER REGISTRATION FORM -->
+          <form id="customerRegForm" class="row g-3">
+            <div class="col-md-6">
+              <label class="cm-label" for="custName">Full Name *</label>
+              <input class="cm-input" id="custName" required placeholder="Ananya Sharma">
+            </div>
+            <div class="col-md-6">
+              <label class="cm-label" for="custEmail">Email Address *</label>
+              <input class="cm-input" id="custEmail" type="email" required placeholder="ananya@example.com">
+            </div>
+            <div class="col-md-6">
+              <label class="cm-label" for="custMobile">Mobile Number *</label>
+              <input class="cm-input" id="custMobile" required placeholder="+91 98450 11223">
+            </div>
+            <div class="col-md-6">
+              <label class="cm-label" for="custCity">City *</label>
+              <input class="cm-input" id="custCity" required placeholder="Bengaluru">
+            </div>
+            <div class="col-md-6">
+              <label class="cm-label" for="custPassword">Password * (min 8 chars, letters + numbers)</label>
+              <input class="cm-input" id="custPassword" type="password" required>
+            </div>
+            <div class="col-md-6">
+              <label class="cm-label" for="custConfirm">Confirm Password *</label>
+              <input class="cm-input" id="custConfirm" type="password" required>
+            </div>
+            <div class="col-12">
+              <label class="cm-label" for="custPrefCat">Preferred Photography Type *</label>
+              <select class="cm-select" id="custPrefCat">
+                {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12 mt-3">
+              <button type="submit" class="btn-cm btn-cm-primary">Create Customer Account</button>
+            </div>
+          </form>
+
+          <!-- PHOTOGRAPHER REGISTRATION FORM -->
+          <form id="photographerRegForm" class="row g-3 d-none" enctype="multipart/form-data">
+            <div class="col-md-6">
+              <label class="cm-label" for="phName">Full Name / Studio Name *</label>
+              <input class="cm-input" id="phName" required placeholder="Aarav Mehta">
+            </div>
+            <div class="col-md-6">
+              <label class="cm-label" for="phEmail">Email Address *</label>
+              <input class="cm-input" id="phEmail" type="email" required placeholder="studio@example.com">
+            </div>
+            <div class="col-md-6">
+              <label class="cm-label" for="phPhone">Phone Number *</label>
+              <input class="cm-input" id="phPhone" required placeholder="+91 99001 23456">
+            </div>
+            <div class="col-md-6">
+              <label class="cm-label" for="phCity">City *</label>
+              <input class="cm-input" id="phCity" required placeholder="Bengaluru">
+            </div>
+            <div class="col-md-6">
+              <label class="cm-label" for="phPassword">Password * (min 8 chars, letters + numbers)</label>
+              <input class="cm-input" id="phPassword" type="password" required>
+            </div>
+            <div class="col-md-6">
+              <label class="cm-label" for="phConfirm">Confirm Password *</label>
+              <input class="cm-input" id="phConfirm" type="password" required>
+            </div>
+            <div class="col-md-6">
+              <label class="cm-label" for="phExperience">Experience (Years) *</label>
+              <input class="cm-input" id="phExperience" type="number" min="0" max="60" required value="3">
+            </div>
+            <div class="col-md-6">
+              <label class="cm-label" for="phPricing">Starting Pricing (₹) *</label>
+              <input class="cm-input" id="phPricing" type="number" min="500" required value="15000">
+            </div>
+            <div class="col-12">
+              <label class="cm-label">Photography Categories * (Select at least one)</label>
+              <div class="row g-2 p-3 rounded-3 border bg-light">
+                {% for cat in categories %}
+                <div class="col-6 col-md-4">
+                  <label class="d-flex align-items-center gap-2 small">
+                    <input type="checkbox" class="form-check-input ph-cat-cb" value="{{ cat }}">
+                    <span>{{ cat }}</span>
+                  </label>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="cm-label" for="phDescription">Studio Description * (min 20 chars)</label>
+              <textarea class="cm-textarea" id="phDescription" rows="3" required placeholder="Describe your creative style, gear, and storytelling approach..."></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="cm-label" for="phProfileImage">Profile Image (PNG/JPG/WEBP, max 5MB)</label>
+              <input class="cm-input" id="phProfileImage" type="file" accept=".png,.jpg,.jpeg,.webp,.svg">
+            </div>
+            <div class="col-md-6">
+              <label class="cm-label" for="phPortfolioImages">Portfolio Samples (Multiple allowed)</label>
+              <input class="cm-input" id="phPortfolioImages" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.svg">
+            </div>
+            <div class="col-12">
+              <label class="cm-label" for="phAvailability">Initial Available Dates (comma-separated YYYY-MM-DD, optional)</label>
+              <input class="cm-input" id="phAvailability" placeholder="2026-12-20, 2026-12-25, 2026-12-28">
+            </div>
+            <div class="col-12 mt-3">
+              <div class="small text-secondary mb-2">
+                Note: New photographer accounts start with <strong>Pending Verification</strong> status until approved by Admin.
+              </div>
+              <button type="submit" class="btn-cm btn-cm-primary">Submit Photographer Application</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const tabCust = document.getElementById("tabCustomerBtn");
+  const tabPh = document.getElementById("tabPhotographerBtn");
+  const custForm = document.getElementById("customerRegForm");
+  const phForm = document.getElementById("photographerRegForm");
+  const errBox = document.getElementById("regErrorBox");
+
+  function showError(err) {
+    let msg = err.message || "Registration failed";
+    if (err.data && err.data.errors) {
+      msg = Object.values(err.data.errors).join(" ");
+    }
+    errBox.textContent = msg;
+    errBox.classList.remove("d-none");
+  }
+
+  tabCust.addEventListener("click", () => {
+    errBox.classList.add("d-none");
+    custForm.classList.remove("d-none");
+    phForm.classList.add("d-none");
+    tabCust.className = "btn-cm btn-cm-dark btn-cm-sm";
+    tabPh.className = "btn-cm btn-cm-outline btn-cm-sm";
+  });
+
+  tabPh.addEventListener("click", () => {
+    errBox.classList.add("d-none");
+    phForm.classList.remove("d-none");
+    custForm.classList.add("d-none");
+    tabPh.className = "btn-cm btn-cm-dark btn-cm-sm";
+    tabCust.className = "btn-cm btn-cm-outline btn-cm-sm";
+  });
+
+  custForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errBox.classList.add("d-none");
+    const pw = document.getElementById("custPassword").value;
+    const cpw = document.getElementById("custConfirm").value;
+    if (pw !== cpw) {
+      return showError({ message: "Passwords do not match." });
+    }
+    try {
+      const res = await CM.api("/api/auth/register/customer", {
+        method: "POST",
+        body: {
+          full_name: document.getElementById("custName").value.trim(),
+          email: document.getElementById("custEmail").value.trim(),
+          mobile: document.getElementById("custMobile").value.trim(),
+          city: document.getElementById("custCity").value.trim(),
+          password: pw,
+          confirm_password: cpw,
+          preferred_category: document.getElementById("custPrefCat").value,
+        },
+      });
+      CM.setSession(res.token, res.user);
+      CM.toast("Welcome to CaptureMoments!", "success");
+      window.location.href = "/customer/dashboard";
+    } catch (err) {
+      showError(err);
+    }
+  });
+
+  phForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errBox.classList.add("d-none");
+    const pw = document.getElementById("phPassword").value;
+    const cpw = document.getElementById("phConfirm").value;
+    if (pw !== cpw) {
+      return showError({ message: "Passwords do not match." });
+    }
+    const selectedCats = Array.from(document.querySelectorAll(".ph-cat-cb:checked")).map((c) => c.value);
+    if (!selectedCats.length) {
+      return showError({ message: "Select at least one photography category." });
+    }
+
+    const fd = new FormData();
+    fd.append("full_name", document.getElementById("phName").value.trim());
+    fd.append("email", document.getElementById("phEmail").value.trim());
+    fd.append("phone", document.getElementById("phPhone").value.trim());
+    fd.append("city", document.getElementById("phCity").value.trim());
+    fd.append("password", pw);
+    fd.append("confirm_password", cpw);
+    fd.append("experience_years", document.getElementById("phExperience").value);
+    fd.append("starting_price", document.getElementById("phPricing").value);
+    fd.append("categories", JSON.stringify(selectedCats));
+    fd.append("description", document.getElementById("phDescription").value.trim());
+    fd.append("availability_dates", document.getElementById("phAvailability").value.trim());
+
+    const profFile = document.getElementById("phProfileImage").files[0];
+    if (profFile) fd.append("profile_image", profFile);
+    const portFiles = document.getElementById("phPortfolioImages").files;
+    for (let i = 0; i < portFiles.length; i++) {
+      fd.append("portfolio_images", portFiles[i]);
+    }
+
+    try {
+      const res = await CM.api("/api/auth/register/photographer", { method: "POST", body: fd });
+      CM.setSession(res.token, res.user);
+      CM.toast(res.message, "success");
+      window.location.href = "/photographer/dashboard";
+    } catch (err) {
+      showError(err);
+    }
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="600" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#1E242B"/><stop offset="1" stop-color="#3E5663"/></linearGradient></defs>
+  <rect width="600" height="400" rx="18" fill="url(#g)"/>
+  <rect x="240" y="105" width="120" height="165" rx="18" fill="#FAF3EA" fill-opacity="0.18" stroke="#E5C097" stroke-width="2"/>
+  <rect x="275" y="75" width="50" height="30" rx="6" fill="#D98A3C" fill-opacity="0.8"/>
+  <text x="300" y="346" text-anchor="middle" fill="#FAF3EA" font-family="Georgia, serif" font-size="22" letter-spacing="3">PRODUCT STUDIO</text>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="600" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#1E2B3A"/><stop offset="1" stop-color="#C87D32"/></linearGradient></defs>
+  <rect width="600" height="400" rx="18" fill="url(#g)"/>
+  <circle cx="440" cy="105" r="48" fill="#FFE0B5" fill-opacity="0.45"/>
+  <path d="M0 295 L130 190 L250 260 L380 155 L510 245 L600 200 L600 400 L0 400 Z" fill="#121922" fill-opacity="0.72"/>
+  <text x="300" y="346" text-anchor="middle" fill="#FAF3EA" font-family="Georgia, serif" font-size="22" letter-spacing="3">TRAVEL &amp; HERITAGE</text>
+</svg>

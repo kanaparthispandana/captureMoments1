@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Login — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="cm-section">
+  <div class="container-xl">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-5">
+        <div class="cm-card p-4 p-md-5">
+          <span class="cm-chip cm-chip-accent mb-2">Welcome Back</span>
+          <h1 class="h2 fw-bold mb-1">Sign In to CaptureMoments</h1>
+          <p class="small text-secondary mb-4">Access your customer bookings or photographer studio dashboard.</p>
+
+          <div id="loginErrorBox" class="alert alert-danger d-none small" role="alert"></div>
+
+          <form id="loginForm" class="d-grid gap-3">
+            <div>
+              <label class="cm-label" for="loginEmail">Email Address</label>
+              <input class="cm-input" id="loginEmail" type="email" required placeholder="you@example.com">
+            </div>
+            <div>
+              <label class="cm-label" for="loginPassword">Password</label>
+              <input class="cm-input" id="loginPassword" type="password" required placeholder="Enter password">
+            </div>
+            <button type="submit" class="btn-cm btn-cm-primary mt-1">Sign In</button>
+          </form>
+
+          <div class="mt-4 pt-3 border-top">
+            <div class="small fw-semibold text-secondary mb-2">Quick Demo Accounts:</div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn-cm btn-cm-outline btn-cm-sm" id="demoCustomerBtn">Demo Customer</button>
+              <button type="button" class="btn-cm btn-cm-outline btn-cm-sm" id="demoPhotographerBtn">Demo Photographer</button>
+              <a href="/admin/login" class="btn-cm btn-cm-dark btn-cm-sm">Admin Login</a>
+            </div>
+          </div>
+
+          <p class="small text-center text-secondary mt-4 mb-0">
+            New to CaptureMoments? <a href="/register" class="fw-bold text-decoration-underline">Create an account</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("loginForm");
+  const errBox = document.getElementById("loginErrorBox");
+
+  document.getElementById("demoCustomerBtn")?.addEventListener("click", () => {
+    document.getElementById("loginEmail").value = "ananya@demo.capturemoments.ai";
+    document.getElementById("loginPassword").value = "Customer@123";
+  });
+
+  document.getElementById("demoPhotographerBtn")?.addEventListener("click", () => {
+    document.getElementById("loginEmail").value = "aarav@studio.capturemoments.ai";
+    document.getElementById("loginPassword").value = "Photo@123";
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errBox.classList.add("d-none");
+    try {
+      const res = await CM.api("/api/auth/login", {
+        method: "POST",
+        body: {
+          email: document.getElementById("loginEmail").value.trim(),
+          password: document.getElementById("loginPassword").value,
+        },
+      });
+      CM.setSession(res.token, res.user);
+      CM.toast("Signed in successfully!", "success");
+      const nextUrl = new URLSearchParams(window.location.search).get("next");
+      if (nextUrl && nextUrl.startsWith("/")) {
+        window.location.href = nextUrl;
+      } else {
+        window.location.href = CM.dashboardPathForRole(res.user.role);
+      }
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.classList.remove("d-none");
+    }
+  });
+});
+</script>
+{% endblock %}
