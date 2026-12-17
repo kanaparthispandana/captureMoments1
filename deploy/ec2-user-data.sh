@@ -14,6 +14,12 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
 
+# Seed initial data once before launching multi-worker Gunicorn (when AUTO_SEED_DEMO=true)
+if [ -f .env ] && grep -qi '^AUTO_SEED_DEMO=true' .env; then
+    .venv/bin/python seed.py || true
+fi
+sudo chown -R ubuntu:www-data "$APP_DIR"
+
 # Systemd service for Gunicorn
 sudo tee /etc/systemd/system/capturemoments.service > /dev/null <<'EOF'
 [Unit]

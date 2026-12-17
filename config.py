@@ -70,10 +70,12 @@ class Config:
     DEFAULT_ADMIN_EMAIL = os.environ.get("DEFAULT_ADMIN_EMAIL", "admin@capturemoments.ai")
     DEFAULT_ADMIN_PASSWORD = os.environ.get("DEFAULT_ADMIN_PASSWORD", "Admin@Capture2026!")
 
-    # Session cookie security
+    # Session cookie security (set SESSION_COOKIE_SECURE=true behind HTTPS/ALB)
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
-    SESSION_COOKIE_SECURE = FLASK_ENV == "production"
+    SESSION_COOKIE_SECURE = (
+        os.environ.get("SESSION_COOKIE_SECURE", "false").lower() in ("1", "true", "yes")
+    )
 
 
 class TestingConfig(Config):

@@ -9,10 +9,12 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Environment Variables & Secrets (never commit .env!)
+# Environment Variables & Secrets (never commit .env or keys!)
 .env
 .env.*
 !.env.example
+*.pem
+deploy/aws-outputs.json
 
 # Local Database & Runtime Uploads
 data/
