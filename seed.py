@@ -8,12 +8,9 @@ def _rel_date(days: int) -> str:
     return (datetime.now(timezone.utc).date() + timedelta(days=days)).isoformat()
 
 
-def seed_demo_data(app, force: bool = False) -> bool:
-    """Populate realistic sample users, photographers, services, availability, bookings, and reviews."""
+def ensure_admin_user(app) -> bool:
+    """Create the initial Admin user if missing (safe for production and demo)."""
     db = app.extensions["db"]
-    ai = app.extensions["ai"]
-
-    # Always ensure an Admin account exists if none present
     admin_email = app.config.get("DEFAULT_ADMIN_EMAIL", "admin@capturemoments.ai")
     if not db.get_user_by_email(admin_email):
         db.create_user(
@@ -28,9 +25,20 @@ def seed_demo_data(app, force: bool = False) -> bool:
                 "city": "Bengaluru",
                 "role": "admin",
                 "status": "active",
-                "is_demo": True,
+                "is_demo": False,
             }
         )
+        return True
+    return False
+
+
+def seed_demo_data(app, force: bool = False) -> bool:
+    """Populate realistic sample users, photographers, services, availability, bookings, and reviews."""
+    db = app.extensions["db"]
+    ai = app.extensions["ai"]
+
+    # Always ensure an Admin account exists if none present
+    ensure_admin_user(app)
 
     existing_photographers = db.list_photographers()
     if existing_photographers and not force:
@@ -491,8 +499,13 @@ def seed_demo_data(app, force: bool = False) -> bool:
 
 
 if __name__ == "__main__":
+    import sys
     from app import create_app
 
     application = create_app()
-    seeded = seed_demo_data(application, force=True)
-    print("Demo data seeded." if seeded else "Demo data already present.")
+    if "--admin-only" in sys.argv:
+        created = ensure_admin_user(application)
+        print("Admin account created." if created else "Admin account already exists.")
+    else:
+        seeded = seed_demo_data(application, force=True)
+        print("Demo data seeded." if seeded else "Demo data already present.")

@@ -251,15 +251,17 @@ def add_portfolio_item():
 
     if "image" in request.files and request.files["image"].filename:
         file_obj = request.files["image"]
+        ok, err, data_bytes, ext = media.validate_file(file_obj)
+        if not ok:
+            return jsonify({"error": err}), 400
+        content_type = f"image/{'jpeg' if ext == 'jpg' else ('svg+xml' if ext == 'svg' else ext)}"
+        mod = ai.moderate_image_metadata(file_obj.filename, len(data_bytes), content_type)
+        if not mod["approved"]:
+            return jsonify({"error": mod["reason"]}), 400
         try:
             uploaded = media.upload_image(file_obj, folder="portfolio")
         except (ValueError, RuntimeError) as exc:
             return jsonify({"error": str(exc)}), 400
-        mod = ai.moderate_image_metadata(
-            file_obj.filename, uploaded["size_bytes"], uploaded["content_type"]
-        )
-        if not mod["approved"]:
-            return jsonify({"error": mod["reason"]}), 400
         url = uploaded["url"]
     else:
         payload = request.get_json(silent=True) or {}
@@ -292,11 +294,15 @@ def add_portfolio_item():
 @require_role("photographer")
 def delete_portfolio_item(item_id: str):
     db = current_app.extensions["db"]
+    media = current_app.extensions["media"]
     ph = db.get_photographer_by_user_id(g.current_user["user_id"])
     if not ph:
         return jsonify({"error": "Photographer profile not found"}), 404
+    removed = [i for i in ph.get("portfolio", []) if i.get("id") == item_id]
     portfolio = [i for i in ph.get("portfolio", []) if i.get("id") != item_id]
     db.update_photographer(ph["photographer_id"], {"portfolio": portfolio})
+    for item in removed:
+        media.delete_by_url(item.get("url", ""))
     return jsonify({"message": "Portfolio item removed.", "portfolio": portfolio}), 200
 
 

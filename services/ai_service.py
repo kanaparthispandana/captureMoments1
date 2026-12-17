@@ -104,6 +104,14 @@ class AIService:
             except Exception as exc:
                 logger.warning("Bedrock client initialization failed: %s", exc)
 
+    def health_check(self) -> Dict[str, Any]:
+        return {
+            "provider": self.provider,
+            "status": "ok" if (self.provider != "bedrock" or self._bedrock is not None) else "error",
+            "region": self.aws_region if self.provider == "bedrock" else "local",
+            "model_id": self.model_id if self.provider == "bedrock" else "deterministic-weighted-v1",
+        }
+
     def _invoke_bedrock(self, prompt: str, max_tokens: int = 240) -> Optional[str]:
         """Call Amazon Bedrock Converse API; returns None if unavailable so callers fall back cleanly."""
         if self.provider != "bedrock" or not self._bedrock:

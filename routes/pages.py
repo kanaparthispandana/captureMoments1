@@ -14,18 +14,36 @@ pages_bp = Blueprint("pages", __name__)
 @pages_bp.route("/api/health", methods=["GET"])
 def health():
     db = current_app.extensions["db"]
+    media = current_app.extensions["media"]
+    notifier = current_app.extensions["notifier"]
+    ai = current_app.extensions["ai"]
+
+    deep = request.args.get("deep", "").lower() in ("1", "true", "yes")
+    db_status = db.health_check()
+    media_status = media.health_check() if deep else {"backend": current_app.config.get("MEDIA_BACKEND", "local")}
+    sns_status = notifier.health_check() if deep else {"backend": current_app.config.get("NOTIFICATION_BACKEND", "local")}
+    ai_status = ai.health_check()
+
+    all_ok = (
+        db_status.get("status") == "ok"
+        and (not deep or (media_status.get("status") == "ok" and sns_status.get("status") == "ok"))
+        and ai_status.get("status") == "ok"
+    )
     return (
         jsonify(
             {
-                "status": "ok",
+                "status": "ok" if all_ok else "degraded",
                 "service": "CaptureMoments API",
-                "database": db.health_check(),
+                "database": db_status,
+                "media": media_status,
+                "notifications": sns_status,
+                "ai": ai_status,
                 "media_backend": current_app.config.get("MEDIA_BACKEND", "local"),
                 "notification_backend": current_app.config.get("NOTIFICATION_BACKEND", "local"),
                 "ai_provider": current_app.config.get("AI_PROVIDER", "local"),
             }
         ),
-        200,
+        200 if all_ok else 503,
     )
 
 

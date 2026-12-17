@@ -30,6 +30,17 @@ class NotificationService:
             else None
         )
 
+    def health_check(self) -> Dict[str, Any]:
+        if self.backend != "sns":
+            return {"backend": self.backend, "status": "ok"}
+        if not self._sns or not self.sns_topic_arn:
+            return {"backend": "sns", "status": "error", "detail": "SNS_TOPIC_ARN not configured"}
+        try:
+            self._sns.get_topic_attributes(TopicArn=self.sns_topic_arn)
+            return {"backend": "sns", "status": "ok"}
+        except (BotoCoreError, ClientError) as exc:
+            return {"backend": "sns", "status": "error", "detail": str(exc)}
+
     def send(
         self,
         user_id: str,

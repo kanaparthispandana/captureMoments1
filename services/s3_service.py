@@ -65,13 +65,51 @@ class S3MediaService:
             max_mb = self.max_upload_bytes // (1024 * 1024)
             return False, f"File exceeds maximum allowed size of {max_mb} MB.", b"", ""
 
-        # Basic magic-byte check for raster formats
+        # Basic magic-byte / content safety checks
         if ext in ("jpg", "jpeg") and not data[:3] == b"\xff\xd8\xff":
             return False, "Invalid JPEG file header.", b"", ""
         if ext == "png" and not data[:8] == b"\x89PNG\r\n\x1a\n":
             return False, "Invalid PNG file header.", b"", ""
+        if ext == "webp" and not (data[:4] == b"RIFF" and data[8:12] == b"WEBP"):
+            return False, "Invalid WEBP file header.", b"", ""
+        if ext == "svg":
+            svg_text = data.decode("utf-8", errors="ignore").lower()
+            if "<script" in svg_text or "javascript:" in svg_text or "onload=" in svg_text or "onerror=" in svg_text:
+                return False, "SVG contains disallowed executable script content.", b"", ""
 
         return True, "", data, ext
+
+    def health_check(self) -> Dict[str, Any]:
+        if self.backend != "s3":
+            return {"backend": self.backend, "status": "ok"}
+        if not self._s3 or not self.bucket_name:
+            return {"backend": "s3", "status": "error", "detail": "S3 bucket not configured"}
+        try:
+            self._s3.head_bucket(Bucket=self.bucket_name)
+            return {"backend": "s3", "status": "ok", "bucket": self.bucket_name}
+        except (BotoCoreError, ClientError) as exc:
+            return {"backend": "s3", "status": "error", "detail": str(exc)}
+
+    def delete_by_url(self, url: str) -> bool:
+        """Best-effort cleanup of an uploaded media object by its stored URL."""
+        if not url:
+            return False
+        if self.backend == "s3" and self._s3 and self.bucket_name:
+            prefix = f"https://{self.bucket_name}.s3.{self.aws_region}.amazonaws.com/"
+            if url.startswith(prefix):
+                key = url[len(prefix):]
+                try:
+                    self._s3.delete_object(Bucket=self.bucket_name, Key=key)
+                    return True
+                except (BotoCoreError, ClientError):
+                    return False
+        elif url.startswith("/static/uploads/"):
+            rel = url[len("/static/uploads/"):].lstrip("/")
+            target = (self.local_upload_dir / rel).resolve()
+            if str(target).startswith(str(self.local_upload_dir.resolve())) and target.exists():
+                target.unlink(missing_ok=True)
+                return True
+        return False
 
     def upload_image(
         self, file_storage: FileStorage, folder: str = "portfolio"

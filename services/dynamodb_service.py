@@ -361,10 +361,11 @@ class DatabaseService:
 
     def delete_service(self, photographer_id: str, service_id: str) -> bool:
         if self.backend == "dynamodb":
-            self._table("services").delete_item(
-                Key={"PK": f"PHOTOGRAPHER#{photographer_id}", "SK": f"SERVICE#{service_id}"}
+            res = self._table("services").delete_item(
+                Key={"PK": f"PHOTOGRAPHER#{photographer_id}", "SK": f"SERVICE#{service_id}"},
+                ReturnValues="ALL_OLD",
             )
-            return True
+            return bool(res.get("Attributes"))
         with self._lock:
             removed = self._store["services"].pop(f"{photographer_id}#{service_id}", None)
             if removed is not None:
@@ -434,10 +435,11 @@ class DatabaseService:
 
     def delete_availability(self, photographer_id: str, date_str: str) -> bool:
         if self.backend == "dynamodb":
-            self._table("availability").delete_item(
-                Key={"PK": f"PHOTOGRAPHER#{photographer_id}", "SK": f"DATE#{date_str}"}
+            res = self._table("availability").delete_item(
+                Key={"PK": f"PHOTOGRAPHER#{photographer_id}", "SK": f"DATE#{date_str}"},
+                ReturnValues="ALL_OLD",
             )
-            return True
+            return bool(res.get("Attributes"))
         with self._lock:
             removed = self._store["availability"].pop(f"{photographer_id}#{date_str}", None)
             if removed is not None:

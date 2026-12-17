@@ -177,7 +177,7 @@ def register_photographer():
         try:
             uploaded = media.upload_image(request.files["profile_image"], folder="profiles")
             profile_image_url = uploaded["url"]
-        except ValueError as exc:
+        except (ValueError, RuntimeError) as exc:
             return jsonify({"error": "Invalid profile image", "message": str(exc)}), 400
 
     portfolio_items = []
@@ -194,7 +194,7 @@ def register_photographer():
                             "category": categories[0],
                         }
                     )
-                except ValueError as exc:
+                except (ValueError, RuntimeError) as exc:
                     return jsonify({"error": "Invalid portfolio image", "message": str(exc)}), 400
 
     if not portfolio_items and data.get("portfolio_urls"):

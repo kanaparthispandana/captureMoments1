@@ -24,6 +24,20 @@ def create_app(config_object=Config) -> Flask:
     app = Flask(__name__, static_folder="static", template_folder="templates")
     app.config.from_object(config_object)
 
+    insecure_defaults = {
+        "dev-capturemoments-insecure-key-change-me",
+        "change-this-to-a-long-random-secret-key-in-production",
+    }
+    if (
+        app.config.get("FLASK_ENV") == "production"
+        and not app.config.get("TESTING")
+        and app.config.get("SECRET_KEY") in insecure_defaults
+    ):
+        raise RuntimeError(
+            "Refusing to start in production with an insecure default SECRET_KEY. "
+            "Set a strong random SECRET_KEY in your .env file."
+        )
+
     # Initialize core service extensions
     db = DatabaseService(
         backend=app.config["STORAGE_BACKEND"],

@@ -14,9 +14,11 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
 
-# Seed initial data once before launching multi-worker Gunicorn (when AUTO_SEED_DEMO=true)
+# Seed demo data or bootstrap Admin account before launching multi-worker Gunicorn
 if [ -f .env ] && grep -qi '^AUTO_SEED_DEMO=true' .env; then
     .venv/bin/python seed.py || true
+else
+    .venv/bin/python seed.py --admin-only || true
 fi
 sudo chown -R ubuntu:www-data "$APP_DIR"
 
