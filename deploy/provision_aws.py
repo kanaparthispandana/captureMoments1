@@ -335,8 +335,8 @@ DEFAULT_ADMIN_PASSWORD=Admin@Capture2026!
     script = f"""#!/bin/bash
 set -euxo pipefail
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -y
-apt-get install -y git python3-venv python3-pip nginx
+apt-get -o DPkg::Lock::Timeout=60 update -y
+apt-get -o DPkg::Lock::Timeout=60 install -y git python3-venv python3-pip nginx
 rm -rf /opt/capturemoments
 git clone {GITHUB_REPO_URL} /opt/capturemoments
 cat <<'ENVEOF' > /opt/capturemoments/.env

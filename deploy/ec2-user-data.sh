@@ -4,8 +4,8 @@ set -euo pipefail
 
 APP_DIR="/opt/capturemoments"
 
-sudo apt-get update -y
-sudo apt-get install -y python3-venv python3-pip nginx git
+sudo apt-get -o DPkg::Lock::Timeout=60 update -y
+sudo apt-get -o DPkg::Lock::Timeout=60 install -y python3-venv python3-pip nginx git
 
 # Assuming repository is cloned or synced to /opt/capturemoments
 cd "$APP_DIR"

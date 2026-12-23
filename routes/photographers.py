@@ -213,17 +213,29 @@ def update_my_photographer_profile():
 def upload_profile_image():
     db = current_app.extensions["db"]
     media = current_app.extensions["media"]
+    ai = current_app.extensions["ai"]
     ph = db.get_photographer_by_user_id(g.current_user["user_id"])
     if not ph:
         return jsonify({"error": "Photographer profile not found"}), 404
     if "image" not in request.files:
         return jsonify({"error": "No image file provided"}), 400
+    file_obj = request.files["image"]
+    ok, err, data_bytes, ext = media.validate_file(file_obj)
+    if not ok:
+        return jsonify({"error": err}), 400
+    content_type = f"image/{'jpeg' if ext == 'jpg' else ('svg+xml' if ext == 'svg' else ext)}"
+    mod = ai.moderate_image_metadata(file_obj.filename, len(data_bytes), content_type)
+    if not mod["approved"]:
+        return jsonify({"error": mod["reason"]}), 400
     try:
-        uploaded = media.upload_image(request.files["image"], folder="profiles")
+        uploaded = media.upload_image(file_obj, folder="profiles")
     except (ValueError, RuntimeError) as exc:
         return jsonify({"error": str(exc)}), 400
 
+    old_url = ph.get("profile_image", "")
     updated = db.update_photographer(ph["photographer_id"], {"profile_image": uploaded["url"]})
+    if old_url and old_url != uploaded["url"]:
+        media.delete_by_url(old_url)
     return (
         jsonify(
             {

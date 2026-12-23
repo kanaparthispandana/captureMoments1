@@ -29,15 +29,25 @@ def health():
         and (not deep or (media_status.get("status") == "ok" and sns_status.get("status") == "ok"))
         and ai_status.get("status") == "ok"
     )
+
+    def _safe_component(info: dict, key: str = "backend") -> dict:
+        out = {key: info.get(key), "status": info.get("status", "ok")}
+        if info.get("status") == "error":
+            current_app.logger.warning("Health check degraded (%s): %s", key, info.get("detail"))
+        return out
+
     return (
         jsonify(
             {
                 "status": "ok" if all_ok else "degraded",
                 "service": "CaptureMoments API",
-                "database": db_status,
-                "media": media_status,
-                "notifications": sns_status,
-                "ai": ai_status,
+                "database": _safe_component(db_status, "backend"),
+                "media": _safe_component(media_status, "backend"),
+                "notifications": _safe_component(sns_status, "backend"),
+                "ai": {
+                    "provider": ai_status.get("provider"),
+                    "status": ai_status.get("status"),
+                },
                 "media_backend": current_app.config.get("MEDIA_BACKEND", "local"),
                 "notification_backend": current_app.config.get("NOTIFICATION_BACKEND", "local"),
                 "ai_provider": current_app.config.get("AI_PROVIDER", "local"),
